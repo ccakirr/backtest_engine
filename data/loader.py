@@ -40,7 +40,7 @@ class DataFeed:
 		if self.data is None:
 			raise RuntimeError("DataFeed is not loaded. Call load() first.")
 		if n <= 0:
-			raise ValueError("n must be posipositive.")
+			raise ValueError("n must be positive.")
 		visible_data = self.data.iloc[:self.cursor]
 		return visible_data.tail(n)
 
