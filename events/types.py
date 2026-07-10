@@ -41,7 +41,6 @@ class SignalEvent:
 	"""
 	timestamp: datetime
 	ticker: str
-	bar: pd.Series
 	direction: int
 	strength: float
 
@@ -160,4 +159,4 @@ class EventQueue:
 		Returns:
 			str: Human-readable queue representation including current size.
 		"""
-		return f"EventQueue(size={len(self._queue)})"
+		return f"EventQueue(size={len(self._events)})"

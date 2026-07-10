@@ -2,10 +2,11 @@ import pandas as pd
 import yfinance as yf
 
 class DataFeed:
-	def __init__(self, ticker: str, start: str, end: str):
+	def __init__(self, ticker: str, start: str, end: str, interval: str):
 		self.ticker = ticker
 		self.start = start
 		self.end = end
+		self.interval = interval
 		self.cursor = 0
 		self.data = None
 
@@ -19,7 +20,7 @@ class DataFeed:
 		Returns:
 			None.
 		"""
-		self.data = yf.download(self.ticker, start=self.start, end=self.end, auto_adjust=True, progress=False)
+		self.data = yf.download(self.ticker, start=self.start, end=self.end, interval=self.interval, auto_adjust=True, progress=False)
 		self.data.dropna(inplace=True)
 		if self.data.empty:
 			raise ValueError(f"No data returned for ticker: {self.ticker}.")
@@ -93,6 +94,7 @@ class DataFeed:
 			f"ticker='{self.ticker}', "
 			f"start='{self.start}', "
 			f"end='{self.end}', "
+			f"interval{self.interval}"
 			f"loaded={loaded}, "
 			f"rows={rows}, "
 			f"cursor={self.cursor}"
