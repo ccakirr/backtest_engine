@@ -92,6 +92,7 @@ class FillEvent:
 	timestamp: datetime
 	ticker: str
 	quantity: int
+	direction: int
 	fill_price: float
 	commission: float
 
