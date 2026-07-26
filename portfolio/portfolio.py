@@ -1,4 +1,4 @@
-from ..events.types import SignalEvent, OrderEvent, FillEvent, EventQueue
+from ..events.types import SignalEvent, OrderEvent, FillEvent, EventQueue, MarketEvent
 from dataclasses import dataclass
 import pandas as pd
 
