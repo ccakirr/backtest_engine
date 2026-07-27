@@ -27,15 +27,15 @@ The repository ships with a runnable example. From the **parent** directory of
 the repo:
 
 ```bash
-python -m backtest_engine.main
+python -m backtest_engine.example
 ```
 
 It downloads hourly GBPUSD data, runs three strategies over it, prints their
 metrics and writes a PNG report for each.
 
-> The example is run as a module (`python -m backtest_engine.main`), not as a
-> script. The package uses relative imports, so `python main.py` will fail with
-> `ImportError: attempted relative import with no known parent package`.
+> The example is run as a module (`python -m backtest_engine.example`), not as
+> a script. The package uses relative imports, so `python example.py` will fail
+> with `ImportError: attempted relative import with no known parent package`.
 
 ## Output
 
@@ -101,7 +101,7 @@ so it will not accidentally flip you short when you meant to exit a long.
 
 ## Wiring it yourself
 
-If you want your own loop rather than the one in `main.py`:
+If you want your own loop rather than the one in `example.py`:
 
 ```python
 events = EventQueue()
@@ -168,7 +168,7 @@ backtest_engine/
 ├── report/
 │   └── generator.py     ReportGenerator — equity/drawdown/Sharpe chart
 ├── docs/images/         Sample report output
-└── main.py              Runnable example: three strategies, metrics, charts
+└── example.py           Runnable example: three strategies, metrics, charts
 ```
 
 ## Components
