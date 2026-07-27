@@ -18,7 +18,7 @@ structurally impossible.
 Python 3.10+, plus:
 
 ```bash
-pip install pandas numpy yfinance matplotlib
+pip install -r requirements.txt
 ```
 
 ## Quick start
