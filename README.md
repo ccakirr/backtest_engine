@@ -209,11 +209,6 @@ analyzer.cagr(periods=252 * 7)
 
 ## Known issues
 
-- `Portfolio.on_market()` reads `event.close`, but `MarketEvent` carries a
-  `bar` Series and has no `close` attribute. Calling it raises `AttributeError`.
-  The example loop sidesteps this by setting `last_prices` and calling
-  `mark_to_market()` directly.
-- `DataFeed.load()` rejects datasets shorter than 252 bars.
 - Single-ticker only; the portfolio holds a dict of positions but the loop
   drives one symbol at a time.
 
