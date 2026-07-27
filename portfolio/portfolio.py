@@ -125,17 +125,19 @@ class Portfolio:
 		"""Record a new close price and mark the book to market.
 
 		Args:
-			event: Market event carrying the ticker, close price and time.
+			event: Market event carrying the ticker, OHLCV bar and time.
 
 		Raises:
 			ValueError: If the close price is not positive.
 		"""
-		if event.close <= 0:
+		close_price = float(event.bar["Close"])
+
+		if close_price <= 0:
 			raise ValueError(
 				"Market close price must be positive."
 			)
 
-		self.last_prices[event.ticker] = event.close
+		self.last_prices[event.ticker] = close_price
 
 		self.mark_to_market(event.timestamp)
 
