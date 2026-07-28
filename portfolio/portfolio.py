@@ -184,6 +184,7 @@ class Portfolio:
 		quantity = self.calculate_order_quantity(
 			price=price,
 			strength=signal.strength,
+			win_probability=getattr(signal, "win_probability", None),
 		)
 
 		if quantity <= 0:
@@ -223,6 +224,7 @@ class Portfolio:
 	def calculate_kelly_fraction(
 		self,
 		strength: float,
+		win_probability: float | None = None,
 	) -> float:
 		"""Compute the fractional Kelly allocation for a signal.
 
@@ -231,14 +233,27 @@ class Portfolio:
 		floored at zero.
 
 		Args:
-			strength: Signal strength, nominally in [0, 1].
+			strength: Signal strength, nominally in [0, 1]. Used only when no
+				win probability is supplied.
+			win_probability: The trade's actual win probability, when the
+				strategy knows it. Passing it skips the inference from
+				``strength``, which is a guess across an arbitrary scale and
+				systematically understates a confident signal.
 
 		Returns:
 			Fraction of equity to allocate, never negative.
+
+		Raises:
+			ValueError: If ``win_probability`` is given but not in (0, 1).
 		"""
-		win_probability = (
-			self.strength_to_win_probability(strength)
-		)
+		if win_probability is None:
+			win_probability = (
+				self.strength_to_win_probability(strength)
+			)
+		elif not 0.0 < win_probability < 1.0:
+			raise ValueError(
+				"win_probability must be between 0 and 1."
+			)
 
 		full_kelly = (
 			2.0 * win_probability
@@ -254,6 +269,7 @@ class Portfolio:
 		self,
 		price: float,
 		strength: float,
+		win_probability: float | None = None,
 	) -> float:
 		"""Size a new position from current equity and signal strength.
 
@@ -264,6 +280,7 @@ class Portfolio:
 		Args:
 			price: Price used to convert capital into quantity.
 			strength: Signal strength, nominally in [0, 1].
+			win_probability: The trade's actual win probability, when known.
 
 		Returns:
 			Quantity to trade, never negative.
@@ -278,6 +295,7 @@ class Portfolio:
 
 		kelly_fraction = self.calculate_kelly_fraction(
 			strength=strength,
+			win_probability=win_probability,
 		)
 
 		allocation_fraction = min(

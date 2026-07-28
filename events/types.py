@@ -34,6 +34,17 @@ class SignalEvent:
 		ticker (str): Ticker symbol associated with the signal.
 		direction (int): Trading direction. Must be +1 for long or -1 for short.
 		strength (float): Signal strength or confidence multiplier. Must be positive.
+		win_probability (float | None): Probability that this trade wins, in
+			(0, 1). Set this only when the strategy genuinely knows it, as a
+			classifier's calibrated output does. The portfolio then sizes from
+			it directly instead of inferring a probability from ``strength``.
+			Leave it None when the strategy has no such estimate; ``strength``
+			is used as before.
+
+			The distinction matters because ``strength`` is an arbitrary
+			confidence scale that differs per strategy, so mapping it to a
+			probability is a guess. A strategy that already holds a real
+			probability loses that information by going through the guess.
 
 	Raises:
 		ValueError: If direction is not -1 or +1.
@@ -43,6 +54,7 @@ class SignalEvent:
 	ticker: str
 	direction: int
 	strength: float
+	win_probability: float | None = None
 
 @dataclass
 class OrderEvent:

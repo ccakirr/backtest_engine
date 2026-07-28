@@ -134,6 +134,44 @@ def test_kelly_fraction_is_never_negative():
 	assert portfolio.calculate_kelly_fraction(-5.0) == 0.0
 
 
+def test_known_win_probability_is_used_instead_of_strength():
+	portfolio = new_portfolio(kelly_multiplier=0.25)
+
+	# p = 0.58 -> full Kelly = 0.16 -> quarter Kelly = 0.04. The strength
+	# argument is deliberately tiny: it must not influence the result.
+	assert portfolio.calculate_kelly_fraction(
+		0.01, win_probability=0.58
+	) == pytest.approx(0.04)
+
+
+def test_known_win_probability_sizes_larger_than_the_strength_guess():
+	portfolio = new_portfolio(kelly_multiplier=0.25)
+
+	# A classifier reporting 0.58 is far more confident than the [0.50, 0.65]
+	# mapping infers from a small strength, so it must bet more.
+	from_strength = portfolio.calculate_kelly_fraction(0.05)
+	from_probability = portfolio.calculate_kelly_fraction(0.05, win_probability=0.58)
+
+	assert from_probability > from_strength
+
+
+@pytest.mark.parametrize("probability", [0.0, 1.0, 1.5, -0.2])
+def test_invalid_win_probability_rejected(probability):
+	portfolio = new_portfolio()
+
+	with pytest.raises(ValueError):
+		portfolio.calculate_kelly_fraction(0.5, win_probability=probability)
+
+
+def test_signals_without_win_probability_keep_the_old_sizing():
+	portfolio = new_portfolio(kelly_multiplier=0.25)
+
+	# Strategies that never set the field must be sized exactly as before.
+	assert portfolio.calculate_kelly_fraction(
+		1.0, win_probability=None
+	) == pytest.approx(0.075)
+
+
 def test_order_quantity_uses_equity_not_starting_capital():
 	portfolio = new_portfolio(100_000.0, kelly_multiplier=0.25)
 	# Equity, not initial capital, drives sizing: halve equity and the

@@ -28,7 +28,9 @@ class Strategy(ABC):
 		"""
 		pass
 
-	def _emit_signal(self, ticker, direction, strength=1.0) -> None:
+	def _emit_signal(
+		self, ticker, direction, strength=1.0, win_probability=None
+	) -> None:
 		"""
 		Builds a SignalEvent from the latest bar and pushes it onto the queue.
 
@@ -36,6 +38,11 @@ class Strategy(ABC):
 			ticker (str): Ticker the signal applies to.
 			direction (int): Signal direction (1 for long, -1 for short).
 			strength (float): Signal strength. Default is 1.0.
+			win_probability (float | None): Probability that the trade wins,
+				when the strategy actually knows it. Pass it only for a real
+				estimate, such as a classifier's calibrated output; the
+				portfolio then sizes from it directly rather than inferring a
+				probability from strength.
 
 		Returns:
 			None.
@@ -47,7 +54,8 @@ class Strategy(ABC):
 			timestamp=timestamp,
 			ticker=ticker,
 			direction=direction,
-			strength=strength
+			strength=strength,
+			win_probability=win_probability
 		)
 		self.queue.put(signal)
 

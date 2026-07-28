@@ -95,6 +95,10 @@ class BuyTheDip(Strategy):
 — the portfolio's Kelly sizing assumes that range and treats `0` as a coin
 flip.
 
+If your strategy knows the trade's actual win probability rather than a
+relative confidence, pass `win_probability=` as well; see
+[Position sizing](#position-sizing) for why that matters.
+
 To close a position, emit a signal in the opposite direction. The portfolio
 reads an opposing signal against an open position as "flatten", not "reverse",
 so it will not accidentally flip you short when you meant to exit a long.
@@ -195,6 +199,26 @@ an even-money payoff reduces to `2p - 1`, and the result is scaled by
 ```python
 Portfolio(events, initial_capital=10_000.0, max_position_fraction=0.10, kelly_multiplier=0.25)
 ```
+
+#### When the strategy knows its win probability
+
+Mapping `strength` onto `[0.50, 0.65]` is an inference, because `strength` is an
+arbitrary confidence scale that means something different in each strategy. A
+strategy that already holds a real probability — a classifier's calibrated
+output, say — should pass it instead:
+
+```python
+self._emit_signal(ticker, direction=1, strength=0.3, win_probability=0.58)
+```
+
+Kelly then sizes from that number directly. The difference is not cosmetic:
+Kelly is linear in `2p - 1`, so a model reporting `0.58` while the strength
+mapping infers `0.51` is sized roughly **8x too small**. Leaving
+`win_probability` unset keeps the original behaviour exactly, so existing
+strategies are unaffected.
+
+For a short, the winning outcome is the price falling, so pass `1 - p_up`
+rather than `p_up`.
 
 ### Annualization
 
